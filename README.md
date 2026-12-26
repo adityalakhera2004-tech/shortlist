@@ -1,5 +1,7 @@
 # Shortlist
 
+**[Live demo](https://shortlist-pe2l.onrender.com)** (free hosting: the first visit after a quiet spell takes about a minute)
+
 **Resume screening that shows its work.** Shortlist ranks a batch of PDF/DOCX
 resumes against a job description by combining taxonomy-based skill matching
 with sentence-level semantic similarity. Results stream to the browser one
