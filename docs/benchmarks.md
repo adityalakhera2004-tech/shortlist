@@ -54,21 +54,40 @@ Python 3.10, 3.12 and 3.13 (pinned by `tests/test_golden.py`); latency is not.
   Scoring is ≈2.5 ms/resume and the batch context ≈7 ms on every interpreter;
   the spread is all in pdfminer's pure-Python layout analysis.
 
-### all-MiniLM-L6-v2 (run in CI)
+### all-MiniLM-L6-v2 (measured in CI)
 
-The model could not be downloaded in the environment where this document was
-written, so no MiniLM numbers are reported here rather than guessed ones. The
-*MiniLM model tests + benchmark* CI job runs the identical script on every push
-to `main`. It writes the table to the job summary and uploads
-`benchmark-minilm.json`. Paste that table here once it has run.
+GitHub Actions `ubuntu-latest`, Python 3.12, CPU only
+([run](https://github.com/adityalakhera2004-tech/shortlist/actions/runs/51928604671)).
 
-What the real-model tests assert (they fail CI if violated):
+| Semantic weight | Top-1 | MRR | NDCG@3 | Mean margin | Min margin |
+|---|---|---|---|---|---|
+| 0.0 (keyword only) | 100% | 1.00 | 1.000 | 44.9 | 36.0 |
+| 0.4 | 100% | 1.00 | 0.991 | 37.5 | 30.6 |
+| **0.6 (default)** | **100%** | **1.00** | **0.991** | **33.5** | **27.9** |
+| 0.8 | 100% | 1.00 | 0.982 | 28.9 | 21.7 |
+| 1.0 (semantic only) | 100% | 1.00 | 0.982 | 23.8 | 14.3 |
 
-* Paraphrases beat unrelated lines in at least 5 of 6 probe pairs, by a mean
-  margin > 0.1 cosine.
-* The intended candidate ranks first for all 4 roles.
-* Provisional calibration separates intended fits from unrelated resumes by
-  more than 25 points without saturating.
+* Raw document-similarity AUC: **0.957**
+* Paraphrase probe: paraphrase **0.346** vs. unrelated **0.106**; the
+  paraphrase scored higher in **6 of 6** pairs
+* Latency: cold first pass 44.9 ms parse and 156.6 ms score per resume, 110.5 ms
+  batch context. A warm 40-resume batch takes 8.3 s (208 ms per resume, 22% of
+  it parsing)
+* Suggested calibration from this sample set (not adopted): document
+  [0.47, 0.79], coverage [0.37, 0.61]
+
+### Side by side (weight 0.6)
+
+| | TF-IDF | MiniLM |
+|---|---|---|
+| Top-1 | 100% | 100% |
+| NDCG@3 | 1.000 | 0.991 |
+| Mean margin | 49.0 | 33.5 |
+| Raw document AUC | 0.976 | 0.957 |
+| Paraphrase pairs ranked correctly | 1 of 6 | 6 of 6 |
+
+On this small, keyword-heavy sample set TF-IDF separates candidates slightly
+better. MiniLM's advantage is matching paraphrases.
 
 ## Reading the results
 
@@ -90,7 +109,5 @@ over 90% of batch time, more than 10× the cost of scoring. Speeding up large ba
 extraction across processes, not optimising the scorer. See the README's
 trade-offs section.
 
-**Expected MiniLM cost.** Each resume needs roughly 2–4 window embeddings plus
-one embedding per sentence (~30–40). That is a few hundred milliseconds per
-resume on a laptop CPU, plus a one-off model load of a few seconds. The
-`batch_40` figures from CI replace this estimate.
+**MiniLM cost.** A warm batch costs about 208 ms per resume on the CI runner,
+and parsing drops to 22% of the time, so embedding is the main cost.
