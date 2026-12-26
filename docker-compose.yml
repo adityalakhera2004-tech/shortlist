@@ -1,0 +1,36 @@
+# Shortlist: API + web UI.
+#
+#   docker compose up --build                          # TF-IDF engine (fast build, no model)
+#   SHORTLIST_ENGINE=minilm docker compose up --build  # all-MiniLM-L6-v2 sentence embeddings
+#
+# Then open http://localhost:8080 (UI) or http://localhost:8000/api/docs (API).
+# In minilm mode the model is baked into the image. If it still can't load, the
+# API reports engine_status "error" and rejects screening requests rather than
+# silently falling back to TF-IDF scores.
+
+name: shortlist
+
+services:
+  api:
+    build:
+      context: ./backend
+      args:
+        ENGINE: ${SHORTLIST_ENGINE:-tfidf}
+    image: shortlist-api:${SHORTLIST_ENGINE:-tfidf}
+    environment:
+      MAX_CONCURRENT_BATCHES: ${MAX_CONCURRENT_BATCHES:-2}
+      MAX_REQUEST_MB: 64
+      CORS_ORIGINS: http://localhost:8080
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    image: shortlist-web
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

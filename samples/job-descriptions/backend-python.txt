@@ -1,0 +1,23 @@
+Backend Engineer (Python) — Core Services
+
+About the role
+Core Services runs the APIs behind billing, identity and notifications, handling 20k requests per second at peak. You'll design new services and make the existing ones faster and more reliable.
+
+What you'll do
+- Design and build REST APIs and internal services in Python with FastAPI.
+- Model data in PostgreSQL and tune slow queries; use Redis for caching and rate limiting.
+- Build event-driven workflows with Kafka and background jobs with Celery.
+- Containerize services with Docker and deploy them to Kubernetes on AWS.
+- Own services end-to-end in production, including on-call and incident response.
+
+Requirements
+- 4+ years of backend engineering experience with Python.
+- Production experience with FastAPI, Django or Flask.
+- Strong PostgreSQL and SQL skills, including schema design and query optimization.
+- Experience with asynchronous programming (asyncio) and API design.
+- Solid testing habits with pytest and continuous integration.
+- Clear written communication and a collaborative approach to system design.
+
+Nice to have
+- Experience with gRPC or GraphQL.
+- Familiarity with Terraform and observability tooling such as Prometheus or Datadog.

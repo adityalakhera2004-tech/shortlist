@@ -1,0 +1,8 @@
+# Render Blueprint for the public demo (free plan, TF-IDF engine).
+services:
+  - type: web
+    name: shortlist
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health

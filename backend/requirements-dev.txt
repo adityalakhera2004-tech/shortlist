@@ -1,0 +1,7 @@
+# Test and quality tooling (CI installs this on top of requirements-lite.txt)
+pytest==8.3.5
+pytest-cov==6.0.0
+httpx==0.28.1
+ruff==0.8.6
+mypy==1.14.1
+msoffcrypto-tool==5.4.2   # builds a genuinely encrypted .docx fixture

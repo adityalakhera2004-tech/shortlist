@@ -1,0 +1,22 @@
+# ── API ──────────────────────────────────────────────
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+pydantic==2.11.4
+
+# ── PDF extraction ───────────────────────────────────
+pdfplumber==0.11.6
+pypdf==5.4.0
+python-docx==1.1.2
+
+# ── NLP / scoring ────────────────────────────────────
+nltk==3.9.1
+scikit-learn==1.6.1
+numpy==2.2.5
+sentence-transformers==3.4.1   # needs torch: install the CPU wheel first (see README / Dockerfile)
+transformers==4.48.3
+huggingface-hub==0.28.1
+tokenizers==0.21.0
+
+# ── Sample PDF generation ───────────────────────────
+reportlab==4.4.0

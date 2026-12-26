@@ -1,0 +1,1 @@
+Plain-text resumes are not supported; export to PDF or DOCX.

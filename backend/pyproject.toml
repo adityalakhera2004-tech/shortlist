@@ -1,0 +1,51 @@
+[project]
+name = "shortlist-backend"
+version = "1.1.0"
+description = "Resume screening API: hybrid keyword + semantic ranking with explainable, streamed results."
+requires-python = ">=3.10"
+readme = "../README.md"
+license = { text = "MIT" }
+
+# Runtime dependencies are pinned in requirements*.txt so Docker, CI and the
+# demo launchers install exactly the same versions.
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+  "RUF001", "RUF002", "RUF003",  # en-dashes, bullets and arrows in user-facing strings are intentional
+  "B008",                        # FastAPI's File()/Form() defaults are the framework idiom
+]
+
+[tool.ruff.lint.per-file-ignores]
+"app/data/*.py" = ["E501"]       # taxonomy and sample data read better unwrapped
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "model: needs the real all-MiniLM-L6-v2 model (skipped when it cannot be loaded, unless SHORTLIST_REQUIRE_MODEL=1)",
+]
+filterwarnings = ["ignore::DeprecationWarning:starlette.*"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/data/sample_data.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

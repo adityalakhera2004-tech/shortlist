@@ -1,0 +1,18 @@
+# ── API ──────────────────────────────────────────────
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+pydantic==2.11.4
+
+# ── PDF extraction ───────────────────────────────────
+pdfplumber==0.11.6
+pypdf==5.4.0
+python-docx==1.1.2
+
+# ── NLP / scoring (TF-IDF engine only, no torch) ──
+nltk==3.9.1
+scikit-learn==1.6.1
+numpy==2.2.5
+
+# ── Sample PDF generation ───────────────────────────
+reportlab==4.4.0

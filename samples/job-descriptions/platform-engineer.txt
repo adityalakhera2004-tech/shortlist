@@ -1,0 +1,22 @@
+Platform Engineer — Infrastructure
+
+About the team
+Infrastructure builds the paved road every engineer at the company uses to ship: clusters, pipelines, observability and the tooling around them.
+
+What you'll do
+- Operate and scale multi-region Kubernetes clusters on AWS and GCP.
+- Manage all infrastructure as code with Terraform and Helm.
+- Build fast, reliable CI/CD pipelines with GitHub Actions.
+- Run the observability stack (Prometheus, Grafana, OpenTelemetry) and define SLOs with service teams.
+- Lead incident response and blameless postmortems; drive reliability improvements.
+
+Requirements
+- 4+ years in SRE, DevOps or platform engineering roles.
+- Deep hands-on experience with Kubernetes, Docker and Linux.
+- Strong Terraform skills and experience managing AWS at scale.
+- Proficiency in Go or Python for tooling and automation.
+- Experience with monitoring and alerting, on-call rotations and incident management.
+
+Nice to have
+- Experience with service meshes, Ansible or serverless platforms.
+- Certifications such as CKA or AWS Solutions Architect.

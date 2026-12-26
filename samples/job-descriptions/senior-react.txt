@@ -1,0 +1,24 @@
+Senior React Developer — Web Platform
+
+About the role
+We're rebuilding our customer dashboard as a fast, accessible single-page app used by 40,000 operations teams every day. You'll own large parts of the frontend architecture and help set the bar for quality across the web team.
+
+What you'll do
+- Build and ship complex product features in React and TypeScript, from technical design to production.
+- Evolve our component library and design system together with product designers in Figma.
+- Improve web performance and Core Web Vitals across key flows; profile and fix rendering bottlenecks.
+- Integrate with GraphQL and REST APIs and design client-side data caching with React Query.
+- Write reliable automated tests with Jest, React Testing Library and Playwright.
+- Mentor engineers through code review and pairing, and communicate trade-offs clearly to product partners.
+
+Requirements
+- 5+ years of professional frontend experience, including 3+ years building production apps with React.
+- Expert knowledge of TypeScript, modern JavaScript, HTML and CSS.
+- Strong grasp of accessibility (WCAG) and responsive design.
+- Experience with Next.js or another server-side rendering framework.
+- Comfortable with Git, CI/CD pipelines and code review workflows.
+
+Nice to have
+- Experience with Tailwind CSS and Storybook.
+- Familiarity with Node.js for building backend-for-frontend services.
+- Experience with micro-frontends or monorepo tooling is a plus.

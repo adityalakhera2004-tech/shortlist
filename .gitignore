@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+backend/sample_resumes/
+backend/benchmark-*.json
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Editors / OS / env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*

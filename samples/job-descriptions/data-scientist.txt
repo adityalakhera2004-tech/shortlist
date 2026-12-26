@@ -1,0 +1,23 @@
+Data Scientist — Growth Analytics
+
+About the team
+Growth Analytics answers the questions that shape our pricing, onboarding and retention strategy. We partner closely with product managers and engineers and care about decisions, not dashboards.
+
+What you'll do
+- Design, run and analyse A/B tests and other experiments; recommend ship or no-ship decisions.
+- Build machine learning models for churn prediction, lead scoring and demand forecasting.
+- Develop features and data pipelines with SQL and Python on top of Snowflake and dbt.
+- Apply statistics and causal inference to measure the impact of product launches.
+- Present findings to stakeholders and turn ambiguous business questions into analysis plans.
+
+Requirements
+- 3+ years of experience in data science or quantitative analytics.
+- Strong Python skills including pandas, NumPy and scikit-learn.
+- Advanced SQL and experience with large analytical warehouses.
+- Solid foundation in statistics, hypothesis testing and experiment design.
+- Excellent communication skills and experience working with non-technical stakeholders.
+
+Preferred
+- Experience with XGBoost or other gradient boosting libraries.
+- Experience with Airflow and data visualization tools such as Tableau or Looker.
+- Exposure to deep learning with PyTorch.

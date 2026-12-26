@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SEMANTIC_BACKEND: tfidf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Install
+        run: pip install -r requirements-lite.txt -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Type-check
+        run: mypy app
+      - name: Test
+        run: pytest --cov --cov-report=term --cov-report=xml --cov-fail-under=90
+      - name: Benchmark (TF-IDF)
+        if: matrix.python == '3.12'
+        run: python scripts/benchmark.py --json benchmark-tfidf.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: backend-reports
+          path: |
+            backend/coverage.xml
+            backend/benchmark-tfidf.json
+
+  model:
+    name: MiniLM model tests + benchmark
+    # Downloads PyTorch (CPU) and the model, so it runs on main and on demand, not on every PR.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SHORTLIST_REQUIRE_MODEL: "1"
+      HF_HOME: ${{ github.workspace }}/.hf-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - uses: actions/cache@v4
+        with:
+          path: .hf-cache
+          key: hf-all-MiniLM-L6-v2-v1
+      - name: Install (CPU-only PyTorch)
+        run: |
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Real-model tests
+        run: pytest -m model -v
+      - name: Benchmark TF-IDF vs MiniLM
+        run: |
+          {
+            echo "## TF-IDF"; python scripts/benchmark.py --suggest-calibration --json benchmark-tfidf.json
+            echo; echo "## all-MiniLM-L6-v2"
+            python scripts/benchmark.py --engine transformer --suggest-calibration --json benchmark-minilm.json
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: backend/benchmark-*.json
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  docker:
+    name: Docker images + smoke test
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start (TF-IDF)
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Smoke test through nginx
+        run: |
+          curl -fsS http://localhost:8080/api/health | tee health.json
+          grep -q '"engine_status":"ready"' health.json
+          curl -fsS -X POST http://localhost:8080/api/screen \
+            --form-string "job_description=$(cat samples/job-descriptions/senior-react.txt)" \
+            -F "files=@samples/resumes/maya_chen_resume.pdf" \
+            -F "files=@samples/resumes/docx/priya_raman_resume.docx" | tee events.ndjson
+          tail -n 1 events.ndjson | grep -q '"event": "done", "screened": 2, "failed": 0'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down
+      - name: Smoke test the single-container demo image
+        run: |
+          docker build -t shortlist-demo .
+          docker run -d --name demo --memory 512m -p 10000:10000 shortlist-demo
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:10000/api/health
+          curl -fsS http://localhost:10000/ | grep -q '<div id="root">'
+          curl -fsS -X POST http://localhost:10000/api/screen \
+            --form-string "job_description=$(cat samples/job-descriptions/senior-react.txt)" \
+            -F "files=@samples/resumes/maya_chen_resume.pdf" | tail -n 1 | grep -q '"screened": 1, "failed": 0'
+      - name: Demo logs on failure
+        if: failure()
+        run: docker logs demo || true
